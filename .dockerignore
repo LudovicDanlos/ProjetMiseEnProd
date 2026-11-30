@@ -13,5 +13,4 @@ __pycache__/
 *.db
 tests/
 training/
-requirements-dev.txt
 README.md
