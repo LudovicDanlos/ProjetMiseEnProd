@@ -8,7 +8,15 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-# Étape 2 : image finale d'exécution
+# Étape 2 : image pour les tests
+FROM python:3.12-slim AS dev
+WORKDIR /app
+COPY --from=builder /install /usr/local
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY . .
+
+# Étape 3 : image finale d'exécution
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1
