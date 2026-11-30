@@ -15,7 +15,9 @@ services:
     restart: unless-stopped
 
   api:
-    build: .
+    build:
+      context: .
+      target: runtime
     ports:
       - "8000:8000"
     environment:
@@ -25,6 +27,18 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+  
+  ci:
+    build:
+      context: .
+      target: dev
+    profiles: ["ci"]
+    environment:
+      DATABASE_URL: postgresql://app:secret@db:5432/app
+      MODEL_VERSION: v1
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
