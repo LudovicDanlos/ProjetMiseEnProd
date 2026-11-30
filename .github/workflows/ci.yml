@@ -1,0 +1,48 @@
+# En-têtes et déclencheurs
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  # Lint : test si l'API se lance
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # checkout télécharge notre code sur le container distant (runner)
+      - uses: actions/checkout@v4
+      - run: docker compose run --rm api ruff check .
+
+  # Lance l'API et exécute les tests prévus
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose run --rm api tests/test_api.py
+
+  # Build and Push
+  build-and-push:
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      # Connexion à GitHub Container Registry
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Build et push final
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ghcr.io/${{ github.repository }}:latest
