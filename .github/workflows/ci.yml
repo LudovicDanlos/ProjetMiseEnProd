@@ -14,7 +14,7 @@ jobs:
     steps:
       # checkout télécharge notre code sur le container distant (runner)
       - uses: actions/checkout@v4
-      - run: docker compose run --rm api ruff.toml check .
+      - run: docker compose run --rm --no-deps ci ruff check .
 
   # Lance l'API et exécute les tests prévus
   test:
@@ -22,7 +22,7 @@ jobs:
     needs: lint
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose run --rm api tests/test_api.py
+      - run: docker compose run --rm ci pytest
 
   # Build and Push
   build-and-push:
@@ -44,5 +44,6 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          target: runtime
           push: ${{ github.event_name == 'push' }}
           tags: ghcr.io/${{ github.repository }}:latest
